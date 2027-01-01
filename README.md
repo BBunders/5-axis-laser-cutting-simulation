@@ -73,14 +73,6 @@ The bottom of the cut follows the target contour, while tilting the head shifts 
 
 In examples B and C, these extensions fall in the scrap material outside the part.
 
-## Validation and path accuracy
-
-The simulation logged the Tool Center Point (TCP) during execution and compared the intended cutting path with the generated path and the path reproduced from G-code.
-
-This validation workflow made it possible to inspect deviations between the planned geometry, the generated route and the simulated machine motion. It also provided a practical way to identify errors in the kinematic calculations, path corrections or G-code output.
-
-The simulated path remained well within the project requirement of a maximum 20 μm deviation. The remaining differences in the validation plot were primarily numerical precision effects within the simulation.
-
 ## Result
 
 The project resulted in a working proof of concept that could calculate feasible 5-axis movements, generate bevel-cutting paths, check movements for collisions in simulation and export a G-code movement sequence.
