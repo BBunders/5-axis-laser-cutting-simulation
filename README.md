@@ -29,6 +29,14 @@ The simulation was built in **Webots** and controlled with **Python**. A **SOLID
 
 The machine model used three translation axes (**X**, **Y** and **Z**) and two rotary axes (**A** and **B**).
 
+## Simulation model
+
+The machine was recreated in Webots to visualise the X, Y, Z, A and B axis movements, test planned trajectories and validate collision-safe motion before generating G-code.
+
+<img src="Webots-simulation-overview.png" alt="Webots simulation model of the 5-axis laser-cutting machine" width="850">
+
+*Webots simulation model of the 5-axis laser-cutting machine. The simplified colour-coded geometry was used to visualise the machine structure, workpiece and axis movements during route planning and validation.*
+
 ## Result
 
 The project resulted in a working proof of concept that could calculate feasible 5-axis movements, generate bevel-cutting paths, check movements for collisions in simulation and export a G-code movement sequence.
