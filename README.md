@@ -43,9 +43,9 @@ The simulated laser head combines three linear machine axes with two rotary axes
 
 The A axis rotates the head around the vertical axis to follow the cutting direction. The B axis tilts the laser beam, making bevel cutting at different cutting angles possible. For every requested Tool Center Point (TCP), the controller calculated the required X, Y, Z, A and B positions.
 
-<img src="Laserhead-close-up.png" alt="Close-up of the simulated five-axis laser head" width="850">
+<img src="Laserhead-axis-layout.png" alt="Annotated axis layout of the simulated five-axis laser head" width="850">
 
-*Close-up of the simplified laser-head model used to visualise the rotary A and B axis movements.*
+*Annotated axis layout of the simulated laser head: X, Y and Z provide linear motion, while A and B control the cutting direction and bevel angle.*
 
 ## Safety logic and collision avoidance
 
