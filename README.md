@@ -1,5 +1,7 @@
 # 5-Axis Laser Cutting Simulation
 
+<img src="Lasercutter-overview.png" alt="CAD overview of the 5-axis laser-cutting machine" width="850">
+
 > Portfolio case study — simulation and route planning for a 5-axis CNC laser-cutting machine.
 
 ## Overview
