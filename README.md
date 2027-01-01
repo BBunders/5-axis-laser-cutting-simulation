@@ -37,6 +37,26 @@ The machine was recreated in Webots to visualise the X, Y, Z, A and B axis movem
 
 *Webots simulation model of the 5-axis laser-cutting machine. The simplified colour-coded geometry was used to visualise the machine structure, workpiece and axis movements during route planning and validation.*
 
+## 5-axis laser head
+
+The simulated laser head combines three linear machine axes with two rotary axes. The X and Y axes position the gantry over the work area, while the Z axis controls the position along the laser-beam direction.
+
+The A axis rotates the head around the vertical axis to follow the cutting direction. The B axis tilts the laser beam, making bevel cutting at different cutting angles possible. For every requested Tool Center Point (TCP), the controller calculated the required X, Y, Z, A and B positions.
+
+<img src="Laserhead-close-up.png" alt="Close-up of the simulated five-axis laser head" width="850">
+
+*Close-up of the simplified laser-head model used to visualise the rotary A and B axis movements.*
+
+## Safety logic and collision avoidance
+
+A valid end position is not automatically a safe movement. During repositioning, the laser head could intersect with machine components such as the gantry structure, side rails or protective enclosure.
+
+To prevent this, the simulation included restricted areas around the machine. The controller checked the movement envelope of the laser head against these zones and, when required, added intermediate movements before continuing to the target position.
+
+<img src="Red-zones-overview.png" alt="Restricted collision zones in the Webots simulation model" width="850">
+
+*Transparent restricted zones in the Webots model were used to identify potential collisions and plan safer movement sequences.*
+
 ## Result
 
 The project resulted in a working proof of concept that could calculate feasible 5-axis movements, generate bevel-cutting paths, check movements for collisions in simulation and export a G-code movement sequence.
