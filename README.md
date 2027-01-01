@@ -57,6 +57,22 @@ To prevent this, the simulation included restricted areas around the machine. Th
 
 *Transparent restricted zones in the Webots model were used to identify potential collisions and plan safer movement sequences.*
 
+## From input file to bevel cut
+
+The planner turns a short list of points and cutting angles into 5-axis movements. Each row of the input file defines the end point of a cut and the bevel angle used to reach it.
+
+<img src="Laser-plot.png" alt="Input file, bevel angle per edge, edge cross-sections and three corner movements" width="850">
+
+*From input file to cut plate: the bevel angle per edge, its effect on a 6 mm plate and the movement of the laser head at three corners.*
+
+The bottom of the cut follows the target contour, while tilting the head shifts the top of the cut by up to 3.46 mm. The corners therefore need their own movement strategies:
+
+- **Corner rounding (A):** at a constant bevel angle, the head rotates through intermediate points around the bottom point. The corner stays sharp on the bottom face and is rounded on the top face.
+- **Over-cut (B):** the cut continues past the corner before the head tilts to the next angle.
+- **Lead-in before the corner (C):** after tilting, the cut restarts slightly before the corner.
+
+In examples B and C, these extensions fall in the scrap material outside the part.
+
 ## Validation and path accuracy
 
 The simulation logged the Tool Center Point (TCP) during execution and compared the intended cutting path with the generated path and the path reproduced from G-code.
