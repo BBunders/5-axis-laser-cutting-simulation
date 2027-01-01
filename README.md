@@ -57,6 +57,14 @@ To prevent this, the simulation included restricted areas around the machine. Th
 
 *Transparent restricted zones in the Webots model were used to identify potential collisions and plan safer movement sequences.*
 
+## Validation and path accuracy
+
+The simulation logged the Tool Center Point (TCP) during execution and compared the intended cutting path with the generated path and the path reproduced from G-code.
+
+This validation workflow made it possible to inspect deviations between the planned geometry, the generated route and the simulated machine motion. It also provided a practical way to identify errors in the kinematic calculations, path corrections or G-code output.
+
+The simulated path remained well within the project requirement of a maximum 20 μm deviation. The remaining differences in the validation plot were primarily numerical precision effects within the simulation.
+
 ## Result
 
 The project resulted in a working proof of concept that could calculate feasible 5-axis movements, generate bevel-cutting paths, check movements for collisions in simulation and export a G-code movement sequence.
