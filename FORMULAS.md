@@ -1,68 +1,108 @@
 # Main equations
 
-Distances are in mm. θ is the A-axis angle, φ the B-axis (bevel) angle and Z the Z-axis position.
+These equations describe the intended method. The prototype code differs in places; see Known issues in the README.
 
-| Constant | Meaning | Value |
+Lengths are in mm. Angles are in radians unless a degree sign is shown.
+
+## Symbols
+
+| Symbol | Meaning | Value |
 |---|---|---|
+| X, Y, Z | Positions of the three linear axes | |
+| θ | A-axis angle (rotation around the vertical axis) | |
+| φ | B-axis angle (bevel angle) | −30° to 30° |
+| (Px, Py, Pz) | Tool Center Point (TCP) on the bottom of the plate, in machine coordinates | Pz = −363 |
 | h | Vertical distance from the A-axis origin to the B axis | 142.2 |
 | L | Offset between the two lower mirrors | 130 |
-| H | Beam length below the second mirror at Z = 0 | 220.8 |
+| H | Beam length below the last mirror at Z = 0 | 220.8 |
 | t | Plate thickness | 6 in the example |
+| (dx, dy) | End point minus start point of a cutting line | |
+| i | Line at a corner: 1 before the corner, 2 after it | 1, 2 |
+| θi, φi | A-axis angle and bevel angle of line i | |
+| vi | Unit vector in the cutting direction of line i | |
+| ni | Unit vector perpendicular to vi, towards the top edge for positive φi | |
+| si | Sideways shift of the top edge of line i | |
+| C | Corner point on the bottom of the plate | |
+| Ui | Point C shifted to the top edge of line i | |
+| (wx, wy) | U2 minus U1 | |
+| D | Cross product of v1 and v2 | |
+| λi | Signed distance from Ui to the intersection of the top lines | |
+| ei | Extra cutting length of line i at the corner | |
+| α | Signed turning angle from v1 to v2 | |
+| δ | Largest rounding step | π/80 (2.25°) |
+| N | Number of rounding steps | |
+| k | Step counter | 0 to N |
+| (x0, y0) | Nominal lower-left corner of the plate | (58, 95) |
+| (ox, oy) | Measured plate offset | |
+| ψ | Measured plate rotation around its lower-left corner | |
+| (a, b) | Point from the input file, in plate coordinates | |
 
-## Forward kinematics
+## 1. Plate offset
 
-Position of the Tool Center Point (TCP) for given axis positions:
+Each input point (a, b) is first converted to machine coordinates:
 
-$$x = X + L\sin\theta - (H+Z)\cos\theta\sin\varphi$$
+$$P_x = x_0 + o_x + a\cos\psi - b\sin\psi$$
 
-$$y = Y - L\cos\theta - (H+Z)\sin\theta\sin\varphi$$
+$$P_y = y_0 + o_y + a\sin\psi + b\cos\psi$$
 
-$$z = -h - (H+Z)\cos\varphi$$
+## 2. Forward kinematics
 
-## Inverse kinematics
+$$P_x = X + L\sin\theta - (H+Z)\cos\theta\sin\varphi$$
 
-For a target point (Px, Py, Pz), the bevel angle φ comes from the input. Z keeps the focal point on the cutting height:
+$$P_y = Y - L\cos\theta - (H+Z)\sin\theta\sin\varphi$$
+
+$$P_z = -h - (H+Z)\cos\varphi$$
+
+## 3. Inverse kinematics
+
+The head is aligned with the cutting direction:
+
+$$\theta = \mathrm{atan2}(d_x,\ -d_y)$$
+
+If all lines of a shape have φ = 0, then θ = 0.
+
+Z keeps the focal point on the bottom of the plate:
 
 $$Z = -\frac{P_z + h}{\cos\varphi} - H$$
 
-The head is aligned with the cutting direction (Δx, Δy):
-
-$$\theta = \mathrm{atan2}(\Delta x, -\Delta y)$$
-
-X and Y then follow from the forward kinematics:
+X and Y follow from the forward kinematics:
 
 $$X = P_x - L\sin\theta + (H+Z)\cos\theta\sin\varphi$$
 
 $$Y = P_y + L\cos\theta + (H+Z)\sin\theta\sin\varphi$$
 
-## Top edge and over-cut
+If an axis limit is exceeded, the alternative solution (θ ± π, −φ) is tried. This gives the same beam direction with different X and Y positions.
 
-A tilted beam shifts the top of the cut sideways by
+## 4. Top edge
 
-$$s = t\tan\varphi$$
+For each line at a corner:
 
-With direction vector v = (sin θ, −cos θ), the top line passes through
+$$v_i = \frac{(d_{x,i},\ d_{y,i})}{\sqrt{d_{x,i}^2 + d_{y,i}^2}}, \qquad n_i = (-v_{i,y},\ v_{i,x})$$
 
-$$U = P + s\,(-v_y,\ v_x)$$
+$$s_i = t\tan\varphi_i, \qquad U_i = C + s_i\,n_i$$
 
-The two top lines at a corner, U1 + a·v1 and U2 + b·v2, intersect at
+Here φi is the bevel angle from the input file.
 
-$$a = \frac{\Delta x\,v_{2y} - \Delta y\,v_{2x}}{v_{1x}v_{2y} - v_{1y}v_{2x}}, \qquad (\Delta x, \Delta y) = U_2 - U_1$$
+## 5. Over-cut
 
-The difference between this intersection and the end of the top line gives the extra distance needed to close the corner.
+The two top lines intersect where U1 + λ1 v1 = U2 + λ2 v2:
 
-## Corner rounding
+$$D = v_{1,x}v_{2,y} - v_{1,y}v_{2,x}, \qquad (w_x, w_y) = U_2 - U_1$$
 
-The signed turning angle between two cutting directions is
+$$\lambda_1 = \frac{w_x v_{2,y} - w_y v_{2,x}}{D}, \qquad \lambda_2 = \frac{w_x v_{1,y} - w_y v_{1,x}}{D}$$
 
-$$\alpha = \mathrm{atan2}(v_{1x}v_{2y} - v_{1y}v_{2x},\ v_{1x}v_{2x} + v_{1y}v_{2y})$$
+A line is only ever made longer:
 
-The A axis covers α in steps of 2.25° (π/80) while the bottom point stays in place.
+$$e_1 = \max(\lambda_1,\ 0), \qquad e_2 = \max(-\lambda_2,\ 0)$$
 
-## Plate offset
+Line 1 ends e1 past the corner and line 2 starts e2 before it. If D = 0, the lines are parallel and no extra length is added.
 
-For a plate with its lower-left corner at (x0, y0), offset (Δx, Δy) and rotation ψ around that corner, a point (px, py) on the plate maps to
+## 6. Corner rounding
 
-$$P_x = x_0 + \Delta x + p_x\cos\psi - p_y\sin\psi$$
+Rounding applies when it is enabled and |φ1| = |φ2| ≠ 0.
 
-$$P_y = y_0 + \Delta y + p_x\sin\psi + p_y\cos\psi$$
+$$\alpha = \mathrm{atan2}(D,\ v_1 \cdot v_2)$$
+
+$$N = \left\lceil \frac{|\alpha|}{\delta} \right\rceil, \qquad \theta_k = \theta_1 + k\,\frac{\alpha}{N}$$
+
+The TCP stays at C while the A axis moves through the angles θk. If α = 0, no rounding is needed.
