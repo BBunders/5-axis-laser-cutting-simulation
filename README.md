@@ -94,7 +94,7 @@ The main equations are explained in [FORMULAS.md](FORMULAS.md).
 
 ## Collision avoidance
 
-A valid end position is not automatically a safe movement. The controller checks the laser head against restricted zones around the beams and the front cover. When needed, it changes the movement order, adjusts the movement order or adds an intermediate move. Contact with a zone stops the simulation.
+A valid end position is not automatically a safe movement. The controller checks the laser head against restricted zones around the beams and the front cover. When needed, it adjusts the movement order or adds an intermediate move. Contact with a zone stops the simulation.
 
 <img src="Red-zones-overview.png" alt="Restricted collision zones in Webots" width="850">
 
@@ -125,7 +125,7 @@ This is a prototype, and some inputs can give an unwanted result, such as a roun
 
 ## What I learned
 
-This was my first internship, lasting two months in an engineering department when I was 19.
+This was my first internship: eleven weeks in an engineering department, when I was 19.
 
 - How mathematics comes back in every part of a machine, and how to derive my own equations.
 - How G-code works and how machine movements are described with it.
