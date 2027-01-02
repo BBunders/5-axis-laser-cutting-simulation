@@ -15,7 +15,7 @@ During my Mechatronics internship at AV Flexologic (February to April 2026), I d
 - Over-cut and under-cut handling for bevel transitions
 - Corner rounding with intermediate path points
 - Mechanical-limit checks and collision-safe movement sequences
-- Correction for a shifted and rotated plate
+- Correction for a shifted plate, with a first version for a rotated plate
 - G0/G1 G-code generation and validation in simulation
 
 ## Workflow
@@ -59,15 +59,25 @@ The bottom of the cut follows the target contour, while tilting the head shifts 
 - **Corner rounding (A):** at a constant bevel angle, the A axis rotates in small steps around the bottom point.
 - **Over-cut (B, C):** the cut runs past a corner or starts before it, so that the top face is closed too. The extra cut lies in the scrap material.
 
-## Plate offset correction
+## Plate offset integration
 
-A manually placed plate is never in exactly the same position. The planner takes an x offset, y offset and rotation (in the real machine to be measured by a camera) and transforms the cutting points to match. The animation at the top uses an offset of 0.2 m in both x and y.
+A manually placed plate is never in exactly the same position. The planner takes an x offset, y offset and rotation (on a real machine to be measured by a camera), moves the plate in the simulation and transforms the cutting points. The rotation is around the lower-left corner of the plate. The animation at the top uses an offset of 0.2 m in both x and y, without rotation.
 
 <img src="plate-offset.png" alt="Nominal plate position compared with a shifted and rotated plate" width="700">
 
+## G-code generation and replay
+
+1. While the planned path is simulated, every movement is written as a G-code line: `G0` for positioning and `G1` for cutting moves. X, Y and Z are in mm, A and B in degrees.
+2. The machine is then calibrated again and the G-code file is read back and executed line by line. During `G1` moves, the X and Y speeds are scaled so that both axes arrive at the same time.
+3. Both runs are logged and compared.
+
+The extra `C` value only moves the upper measuring point in the simulation and is not a machine axis.
+
+The main equations are explained in [FORMULAS.md](FORMULAS.md).
+
 ## Collision avoidance
 
-A valid end position is not automatically a safe movement. The controller checks the laser head against restricted zones around the beams and the front cover. When needed, it changes the movement order, adds an intermediate move or uses the alternative A/B orientation. Contact with a zone stops the simulation.
+A valid end position is not automatically a safe movement. The controller checks the laser head against restricted zones around the beams and the front cover. When needed, it changes the movement order, adjusts the movement order or adds an intermediate move. Contact with a zone stops the simulation.
 
 <img src="Red-zones-overview.png" alt="Restricted collision zones in Webots" width="850">
 
@@ -87,6 +97,14 @@ The result is a working proof of concept that calculates feasible 5-axis movemen
 - Smaller safety margins could enlarge the usable work area.
 - The calculations could be separated from Webots into a standalone module.
 - The prototype code needs restructuring and tests.
+
+## Known issues
+
+This is a prototype, and some inputs can give an unwanted result, such as a rounding that turns the wrong way or a contour that is not fully closed.
+
+- Corner rounding is reliable only for the corner direction used in the example shapes.
+- The cutting points of a rotated plate are not yet transformed consistently with the plate itself.
+- Each shape is assumed to be closed and to contain at least two lines.
 
 ## Technologies
 
