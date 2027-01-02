@@ -73,6 +73,23 @@ A manually placed plate is never in exactly the same position. The planner takes
 
 The extra `C` value only moves the upper measuring point in the simulation and is not a machine axis.
 
+The full output for the example plate is in [example_plate.gcode](example_plate.gcode). It starts like this:
+
+```gcode
+G0 X258.0 Y425.0
+G0 A0.0
+G0 X278.0 Y425.0
+G0 Z0
+G0 B15.000035076525 C0.2117
+G0 Z7.789
+G0 X278.0 Y425.0
+G0 A-135.0
+G0 X330.4164 Y158.914
+G1 X308.0891 Y181.2413
+```
+
+X and Y are axis positions, not points on the plate: the tool offset of the tilted head is already included. The file is prototype output for the simulation and contains no feed rates or laser on/off commands, so it is not ready to run on a machine.
+
 The main equations are explained in [FORMULAS.md](FORMULAS.md).
 
 ## Collision avoidance
@@ -105,6 +122,15 @@ This is a prototype, and some inputs can give an unwanted result, such as a roun
 - Corner rounding is reliable only for the corner direction used in the example shapes.
 - The cutting points of a rotated plate are not yet transformed consistently with the plate itself.
 - Each shape is assumed to be closed and to contain at least two lines.
+
+## What I learned
+
+This was my first internship, lasting two months in an engineering department when I was 19.
+
+- How mathematics comes back in every part of a machine, and how to derive my own equations.
+- How G-code works and how machine movements are described with it.
+- How to structure Python code that combines and executes many calculations.
+- How to set up a simulation and use it to find mistakes before touching hardware.
 
 ## Technologies
 
